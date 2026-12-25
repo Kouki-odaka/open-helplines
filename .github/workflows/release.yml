@@ -173,12 +173,14 @@ jobs:
 
       - name: Sign SBOMs with cosign (keyless)
         run: |
+          # cosign v3 defaults to --new-bundle-format; --output-signature is
+          # ignored and --bundle must point at an explicit output path.
           cosign sign-blob --yes \
-            --output-signature sbom-npm.json.sig \
+            --bundle sbom-npm.json.sigstore.json \
             sbom-npm.json
           if [ -f sbom-python.json ]; then
             cosign sign-blob --yes \
-              --output-signature sbom-python.json.sig \
+              --bundle sbom-python.json.sigstore.json \
               sbom-python.json
           fi
 
@@ -218,9 +220,9 @@ jobs:
           name: sbom-${{ needs.semantic-release.outputs.new-release-version }}
           path: |
             sbom-npm.json
-            sbom-npm.json.sig
+            sbom-npm.json.sigstore.json
             sbom-python.json
-            sbom-python.json.sig
+            sbom-python.json.sigstore.json
           if-no-files-found: ignore
           retention-days: 365
 
