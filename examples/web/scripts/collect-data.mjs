@@ -28,6 +28,10 @@ const COUNTRIES_DIR = path.join(REPO_ROOT, 'data', 'countries');
 /** Output file for the web app */
 const OUTPUT_PATH = path.join(SCRIPT_DIR, '..', 'public', 'data', 'helplines.json');
 
+/** Repo-root llms.txt → public/ so GitHub Pages serves /open-helplines/llms.txt */
+const LLMS_TXT_SRC = path.join(REPO_ROOT, 'llms.txt');
+const LLMS_TXT_DST = path.join(SCRIPT_DIR, '..', 'public', 'llms.txt');
+
 // ─── Country metadata (centroids + display names) ─────────────────────────────
 // Copied from src/lib/country-coordinates.ts to keep the script self-contained.
 
@@ -233,6 +237,22 @@ function collectHelplines() {
       (skippedCount > 0 ? `, ${skippedCount} skipped` : '') +
       ` → ${OUTPUT_PATH}`
   );
+
+  copyLlmsTxt();
+}
+
+/**
+ * Copy repo-root llms.txt into public/ so the static Pages export includes it
+ * at https://kouki-odaka.github.io/open-helplines/llms.txt (no 404).
+ */
+function copyLlmsTxt() {
+  if (!fs.existsSync(LLMS_TXT_SRC)) {
+    console.warn(`[collect-data] llms.txt not found at ${LLMS_TXT_SRC} — skipping`);
+    return;
+  }
+  fs.mkdirSync(path.dirname(LLMS_TXT_DST), { recursive: true });
+  fs.copyFileSync(LLMS_TXT_SRC, LLMS_TXT_DST);
+  console.log(`[collect-data] Copied llms.txt → ${LLMS_TXT_DST}`);
 }
 
 collectHelplines();

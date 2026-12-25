@@ -1,7 +1,143 @@
 {
   "$schema": "../schemas/helpline.schema.json#/$defs/GlobalIndex",
   "schema_version": "1.0.0",
-  "generated_at": "2026-06-02T00:00:00Z",
-  "total_records": 0,
-  "countries": []
+  "generated_at": "2026-12-25T04:03:57.508Z",
+  "countries": [
+    {
+      "country": "BD",
+      "name": "Bangladesh",
+      "data_files": [
+        "data/countries/bd/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "BR",
+      "name": "Brazil",
+      "data_files": [
+        "data/countries/br/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "CA",
+      "name": "Canada",
+      "data_files": [
+        "data/countries/ca/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "CN",
+      "name": "China",
+      "data_files": [
+        "data/countries/cn/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "DE",
+      "name": "Germany",
+      "data_files": [
+        "data/countries/de/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "FR",
+      "name": "France",
+      "data_files": [
+        "data/countries/fr/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "GB",
+      "name": "United Kingdom",
+      "data_files": [
+        "data/countries/gb/helplines.json"
+      ],
+      "record_count": 2,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "ID",
+      "name": "Indonesia",
+      "data_files": [
+        "data/countries/id/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "IN",
+      "name": "India",
+      "data_files": [
+        "data/countries/in/helplines.json"
+      ],
+      "record_count": 2,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "JP",
+      "name": "Japan",
+      "data_files": [
+        "data/countries/jp/helplines.json"
+      ],
+      "record_count": 3,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "KR",
+      "name": "South Korea",
+      "data_files": [
+        "data/countries/kr/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "MX",
+      "name": "Mexico",
+      "data_files": [
+        "data/countries/mx/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "PH",
+      "name": "Philippines",
+      "data_files": [
+        "data/countries/ph/helplines.json"
+      ],
+      "record_count": 1,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "RU",
+      "name": "Russia",
+      "data_files": [
+        "data/countries/ru/helplines.json"
+      ],
+      "record_count": 2,
+      "updated_at": "2026-06-02T00:00:00Z"
+    },
+    {
+      "country": "US",
+      "name": "United States",
+      "data_files": [
+        "data/countries/us/helplines.json"
+      ],
+      "record_count": 2,
+      "updated_at": "2026-06-02T00:00:00Z"
+    }
+  ],
+  "total_records": 21
 }

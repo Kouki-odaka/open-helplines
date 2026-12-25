@@ -18,8 +18,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/**/*.test.js",
-    "validate": "node dist/cli.js validate"
+    "test": "node --test --test-reporter=spec 'dist/**/*.test.js'",
+    "validate": "node dist/cli.js validate",
+    "build-index": "node dist/cli.js build-index",
+    "health-check": "node dist/cli.js health-check --all-countries --output json"
   },
   "dependencies": {
     "ajv": "^8.17.0",

@@ -7,23 +7,29 @@
 *Open data registry of mental health helplines worldwide. CC0. No API key. No lock-in.*
 
 [![CI](https://github.com/Kouki-odaka/open-helplines/actions/workflows/pr.yml/badge.svg)](https://github.com/Kouki-odaka/open-helplines/actions/workflows/pr.yml)
-[![npm](https://img.shields.io/npm/v/@open-helplines/mcp?label=MCP%20server&color=6941C6)](https://www.npmjs.com/package/@open-helplines/mcp)
-[![Glama MCP](https://glama.ai/mcp/servers/Kouki-odaka/open-helplines/badge)](https://glama.ai/mcp/servers/Kouki-odaka/open-helplines)
-[![npm](https://img.shields.io/npm/v/@open-helplines/core?label=%40open-helplines%2Fcore)](https://www.npmjs.com/package/@open-helplines/core)
-[![PyPI](https://img.shields.io/pypi/v/open-helplines)](https://pypi.org/project/open-helplines/)
-[![Countries](https://img.shields.io/badge/countries%20covered-24-brightgreen)](data/countries/)
+[![Weekly Health](https://github.com/Kouki-odaka/open-helplines/actions/workflows/weekly-health.yml/badge.svg)](https://github.com/Kouki-odaka/open-helplines/actions/workflows/weekly-health.yml)
+[![npm @open-helplines/mcp](https://img.shields.io/badge/npm-%40open--helplines%2Fmcp-6941C6?label=MCP%20server)](packages/mcp/)
+[![npm @open-helplines/core](https://img.shields.io/badge/npm-%40open--helplines%2Fcore-cb3837)](packages/core/)
+[![PyPI](https://img.shields.io/badge/PyPI-coming%20soon-lightgrey)](packages/python/)
+[![Countries](https://img.shields.io/badge/countries%20covered-15-brightgreen)](data/countries/)
 [![License: CC0-1.0 (data)](https://img.shields.io/badge/data-CC0--1.0-blue.svg)](LICENSE-DATA)
 [![License: Apache-2.0 (code)](https://img.shields.io/badge/code-Apache--2.0-green.svg)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Kouki-odaka/open-helplines/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Kouki-odaka/open-helplines)
 [![Contributors](https://img.shields.io/github/contributors/Kouki-odaka/open-helplines)](https://github.com/Kouki-odaka/open-helplines/graphs/contributors)
-[![Star History](https://img.shields.io/github/stars/Kouki-odaka/open-helplines?style=social)](https://star-history.com/#Kouki-odaka/open-helplines&Date)
 
-<!-- DEMO: Replace the placeholder below once the demo GIF from Task #16 is ready -->
-![Demo: Claude Desktop + open-helplines MCP](examples/web/public/assets/demo.gif)
+> **Package status:** npm packages (`@open-helplines/core`, `@open-helplines/mcp`) and PyPI (`open-helplines`) are not published to the public registries yet. Install from this repository until the first release. Static badges above avoid 404 shields.io images.
+
+```text
+# Claude Desktop → claude_desktop_config.json
+npx @open-helplines/mcp   # after publish; until then: node packages/mcp/dist/src/cli.js
+
+> "What are the 24/7 crisis lines in Japan?"
+→ jp-inochi-no-denwa, jp-yorisoi-hotline, jp-tell-lifeline  (verbatim from data/)
+```
 
 [🌐 Visualization Site](https://kouki-odaka.github.io/open-helplines/en/) ·
 [📖 Docs](docs/) ·
-[💬 Discussions](https://github.com/Kouki-odaka/open-helplines/discussions) ·
+[💬 Issues](https://github.com/Kouki-odaka/open-helplines/issues) ·
 [❤️ Sponsor](https://kouki-odaka.github.io/open-helplines/en/donate/)
 
 </div>
@@ -45,11 +51,24 @@ Add to your `claude_desktop_config.json` and restart Claude Desktop — zero con
 }
 ```
 
+Until `@open-helplines/mcp` is on npm, run from a local clone:
+
+```json
+{
+  "mcpServers": {
+    "open-helplines": {
+      "command": "node",
+      "args": ["/absolute/path/to/open-helplines/packages/mcp/dist/src/cli.js"]
+    }
+  }
+}
+```
+
 Then just ask Claude:
 
 > *"What are the 24/7 crisis lines in Japan?"*  
 > *"Find a mental health helpline in Brazil that supports English."*  
-> *"My user seems to be in distress — what's the nearest crisis line for Australia?"*
+> *"My user seems to be in distress — what's the nearest crisis line for the United States?"*
 
 Claude returns verified numbers and URLs **verbatim from the registry** — never hallucinated.
 
@@ -75,10 +94,10 @@ open-helplines fills the gap with **verified, structured, CC0 data** and a produ
 |:---|:---|
 | **CC0 data** | Public domain. Use in any commercial or non-commercial product, including AI training, without attribution. |
 | **JSON Schema** | Draft 2020-12. TypeScript types and Python Pydantic models generated from the schema. |
-| **MCP server** | `npx @open-helplines/mcp` — Safe Answer guardrails built in. |
+| **MCP server** | `@open-helplines/mcp` — Safe Answer guardrails built in. |
 | **Emergency First Resolver** | Crisis keywords trigger an instant CVD-safe banner with one-tap call/text/chat links. |
 | **No-Log Crisis Finder** | Privacy-preserving search — no query logging, no user fingerprinting. |
-| **24 countries, growing** | AU, BD, BR, CA, CN, DE, EG, FR, GB, ID, IN, JP, KR, MX, NG, NZ, PH, PK, RU, TR, UA, US, VN, ZA |
+| **15 countries, growing** | BD, BR, CA, CN, DE, FR, GB, ID, IN, JP, KR, MX, PH, RU, US |
 
 ---
 
@@ -123,39 +142,44 @@ Explore the registry visually:
 
 ### TypeScript / Node.js
 
+`@open-helplines/core` exports validators and loaders (there is no `loadCountry` helper). Load a real country file from this repo:
+
 ```ts
-import { loadCountry } from "@open-helplines/core";
+import { loadRecords } from "@open-helplines/core";
 
-const records = await loadCountry("JP");
-const crisis = records.filter(r => r.category === "suicide_prevention");
+const result = loadRecords("data/countries/jp/helplines.json");
+if (!result.ok) {
+  throw new Error(result.errors.map((e) => e.message).join("; "));
+}
 
+const crisis = result.value.filter((r) => r.category === "suicide_prevention");
 for (const r of crisis) {
-  console.log(r.name, r.contacts[0].number);
+  // e.g. jp-inochi-no-denwa, jp-yorisoi-hotline, jp-tell-lifeline
+  console.log(r.id, r.name, r.contacts[0]?.number);
 }
 ```
 
-### Python
+### Python — Coming soon / in development
+
+The PyPI package (`open-helplines`) is **not ready for use yet**. `packages/python` currently raises `NotImplementedError("Pending Task #11")`. Prefer the JSON / MCP paths below until the first PyPI release.
 
 ```python
-from open_helplines import Registry
-
-registry = Registry.from_github()          # fetches data/index.json + country files
-records = registry.find(country="JP", category="suicide_prevention")
-
-for r in records:
-    print(r.name, r.contacts[0].number)
+# Planned API (not implemented yet — do not rely on this):
+# from open_helplines import HelplineRegistry
+# registry = HelplineRegistry()
+# records = registry.find(country="JP", category="suicide_prevention")
 ```
 
 ### Plain JSON (no dependencies)
 
 ```sh
-# Discover all covered countries
+# Discover all covered countries (15 with data today)
 curl -s https://raw.githubusercontent.com/Kouki-odaka/open-helplines/main/data/index.json | \
   jq '.countries[] | {country, record_count}'
 
 # All helplines for Japan
 curl -s https://raw.githubusercontent.com/Kouki-odaka/open-helplines/main/data/countries/jp/helplines.json | \
-  jq '.records[] | select(.category == "suicide_prevention") | {name, contacts: [.contacts[].number]}'
+  jq '.records[] | select(.category == "suicide_prevention") | {id, name, contacts: [.contacts[].number]}'
 ```
 
 ### OpenAI function calling
@@ -211,7 +235,7 @@ response = client.messages.create(
             "required": ["country"],
         },
     }],
-    messages=[{"role": "user", "content": "Find mental health lines in Australia."}],
+    messages=[{"role": "user", "content": "Find mental health lines in the United States."}],
 )
 ```
 
@@ -242,11 +266,11 @@ JSON Schema Draft 2020-12 — single source of truth for all types and validatio
 
 ## Contributing
 
-**Data corrections and additions are always welcome — no Discussion needed, open a PR directly.**
+**Data corrections and additions are always welcome — open a PR directly.**
 
 Data PRs are the fastest way to help: if you know the correct number for a country, add or fix it.
 
-Schema changes require a [GitHub Discussion](https://github.com/Kouki-odaka/open-helplines/discussions) first.
+Schema changes require an [Issue](https://github.com/Kouki-odaka/open-helplines/issues) (or Discussion, once enabled) first.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for data format, quality requirements, and commit conventions.
 
@@ -254,7 +278,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for data format, quality requirements, an
 
 ## Community
 
-💬 **[GitHub Discussions](https://github.com/Kouki-odaka/open-helplines/discussions)** — feature requests, country coverage questions, schema proposals, and general conversation.
+💬 **[GitHub Issues](https://github.com/Kouki-odaka/open-helplines/issues)** — bug reports, feature requests, country coverage questions, and schema proposals. (GitHub Discussions is not enabled on this repository yet.)
 
 We especially welcome contributions from mental health professionals and NPO staff who can verify data accuracy for their country.
 
@@ -316,8 +340,6 @@ See [docs/safety/SAFETY.md](docs/safety/SAFETY.md) for the full safety policy an
 ---
 
 <div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Kouki-odaka/open-helplines&type=Date)](https://star-history.com/#Kouki-odaka/open-helplines&Date)
 
 *If open-helplines saves someone from receiving a wrong crisis number, it's worth a ⭐.*
 

@@ -4,11 +4,13 @@
 # Flow:
 #   validate → semantic-release (determine version + create GitHub Release)
 #     → build (SLSA provenance + CycloneDX SBOM + cosign signature)
-#     → publish-npm / publish-pypi / publish-pages (fan-out, parallel)
+#     → publish-npm / publish-pypi (fan-out, parallel)
 #     → smoke-test
 #
+# GitHub Pages is deployed only by deploy-pages.yml (examples/web), not here.
+#
 # Design patterns:
-#   Build-Once-Deploy-Many : single build job → three parallel publish jobs
+#   Build-Once-Deploy-Many : single build job → parallel publish jobs
 #   SLSA L3 provenance     : actions/attest-build-provenance per artifact
 #   OIDC auth              : npm Provenance + PyPI Trusted Publishing (no secrets)
 #   Idempotent Publish     : version-exists checks in _publish.yml prevent re-publish
@@ -98,7 +100,21 @@ jobs:
       - name: Build @open-helplines/core (npm)
         run: npm run build -w packages/core
 
+      - name: Build @open-helplines/mcp (npm)
+        run: npm run build -w packages/mcp
+
+      - name: Detect Python SDK readiness
+        id: python-ready
+        run: |
+          if grep -q 'NotImplementedError("Pending Task #11' packages/python/open_helplines/registry.py; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Python SDK stub detected — skipping Python dist/SBOM/attest"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Python distribution
+        if: steps.python-ready.outputs.ready == 'true'
         run: |
           pip install --quiet build
           python -m build packages/python --outdir dist/python/
@@ -112,6 +128,7 @@ jobs:
           echo "SBOM (npm): $(wc -c < sbom-npm.json) bytes"
 
       - name: Generate CycloneDX SBOM (Python)
+        if: steps.python-ready.outputs.ready == 'true'
         run: |
           pip install --quiet cyclonedx-bom
           cyclonedx-bom analyze \
@@ -127,16 +144,21 @@ jobs:
           cosign sign-blob --yes \
             --output-signature sbom-npm.json.sig \
             sbom-npm.json
-          cosign sign-blob --yes \
-            --output-signature sbom-python.json.sig \
-            sbom-python.json
+          if [ -f sbom-python.json ]; then
+            cosign sign-blob --yes \
+              --output-signature sbom-python.json.sig \
+              sbom-python.json
+          fi
 
       - name: Attest npm build provenance (SLSA L3)
         uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
-          subject-path: packages/core/dist
+          subject-path: |
+            packages/core/dist
+            packages/mcp/dist
 
       - name: Attest Python build provenance (SLSA L3)
+        if: steps.python-ready.outputs.ready == 'true'
         uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
           subject-path: dist/python/
@@ -145,10 +167,13 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: npm-dist-${{ needs.semantic-release.outputs.new-release-version }}
-          path: packages/core/dist/
+          path: |
+            packages/core/dist/
+            packages/mcp/dist/
           retention-days: 30
 
       - name: Upload Python dist artifact
+        if: steps.python-ready.outputs.ready == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: python-dist-${{ needs.semantic-release.outputs.new-release-version }}
@@ -164,9 +189,11 @@ jobs:
             sbom-npm.json.sig
             sbom-python.json
             sbom-python.json.sig
+          if-no-files-found: ignore
           retention-days: 365
 
-  # ── Step 4: Fan-out publish (npm + pypi + pages in parallel) ─────────────
+  # ── Step 4: Fan-out publish (npm + pypi in parallel) ─────────────────────
+  # Pages: deploy-pages.yml is the sole GitHub Pages deployer (examples/web).
   publish-npm:
     name: Publish → npm
     needs:
@@ -198,21 +225,6 @@ jobs:
       id-token: write
       attestations: write
 
-  publish-pages:
-    name: Publish → GitHub Pages
-    needs:
-      - semantic-release
-      - build
-    if: needs.semantic-release.outputs.new-release-published == 'true'
-    uses: ./.github/workflows/_publish.yml
-    with:
-      target: pages
-      version: ${{ needs.semantic-release.outputs.new-release-version }}
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-
   # ── Step 5: Smoke test (fan-in) ──────────────────────────────────────────
   smoke-test:
     name: Post-publish smoke test
@@ -236,16 +248,33 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Smoke test — npm package resolves
+      - name: Smoke test — npm @open-helplines/core resolves
         run: |
           version="${{ needs.semantic-release.outputs.new-release-version }}"
-          # Wait up to 60s for npm CDN propagation
           for i in $(seq 1 6); do
             npm view "@open-helplines/core@${version}" version && break || sleep 10
           done
-          npx --yes @open-helplines/core@"${version}" --version || true
+          npm view "@open-helplines/core@${version}" version
+
+      - name: Smoke test — npm @open-helplines/mcp resolves
+        run: |
+          version="${{ needs.semantic-release.outputs.new-release-version }}"
+          for i in $(seq 1 6); do
+            npm view "@open-helplines/mcp@${version}" version && break || sleep 10
+          done
+          npm view "@open-helplines/mcp@${version}" version
+
+      - name: Detect Python SDK readiness
+        id: python-ready
+        run: |
+          if grep -q 'NotImplementedError("Pending Task #11' packages/python/open_helplines/registry.py; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Smoke test — PyPI package resolves
+        if: steps.python-ready.outputs.ready == 'true'
         run: |
           version="${{ needs.semantic-release.outputs.new-release-version }}"
           for i in $(seq 1 6); do
@@ -261,6 +290,8 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| Target | URL |" >> "$GITHUB_STEP_SUMMARY"
           echo "|--------|-----|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| npm    | https://www.npmjs.com/package/@open-helplines/core/v/${ver} |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| PyPI   | https://pypi.org/project/open-helplines/${ver}/ |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| GitHub | https://github.com/Kouki-odaka/open-helplines/releases/tag/v${ver} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| npm core | https://www.npmjs.com/package/@open-helplines/core/v/${ver} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| npm mcp  | https://www.npmjs.com/package/@open-helplines/mcp/v/${ver} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| GitHub   | https://github.com/Kouki-odaka/open-helplines/releases/tag/v${ver} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "GitHub Pages is deployed separately by \`deploy-pages.yml\`." >> "$GITHUB_STEP_SUMMARY"

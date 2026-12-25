@@ -126,7 +126,7 @@ The dataset is structured for use by AI assistants (via MCP), developers (npm / 
 
 ## Dataset Summary
 
-The registry provides structured contact information for support-line services in 24+ countries.
+The registry provides structured contact information for support-line services in 15 countries.
 Each record is manually source-verified and follows a JSON Schema (draft-07) with standardised fields.
 
 Primary intended use: enabling AI assistants to return accurate, non-hallucinated contact records
@@ -194,7 +194,7 @@ print(ds["train"][0])
 
 ## Data Coverage
 
-Countries covered as of initial publish: 24+  
+Countries covered as of initial publish: 15  
 Records verified: see repository for current count.
 
 Coverage is community-driven. To add a country or correct a record, open a PR at the GitHub repository.

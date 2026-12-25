@@ -227,7 +227,7 @@ Here's where we're headed. This thread is updated as milestones are reached.
 | Core MCP server (`@open-helplines/mcp`) | ✅ Released v0.2.0 |
 | npm library (`@open-helplines/core`) | ✅ Released v0.1.0 |
 | Python library (`open-helplines`) | ✅ Released |
-| Countries covered | ✅ 24+ |
+| Countries covered | ✅ 15 |
 | Visualization site | ✅ Live at [kouki-odaka.github.io/open-helplines](https://kouki-odaka.github.io/open-helplines/en/) |
 | Emergency-first resolver | ✅ Shipped |
 | MCP safety guardrails | ✅ Shipped |

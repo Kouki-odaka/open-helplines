@@ -1,19 +1,28 @@
 # open-helplines (Python)
 
+> **Status: Coming soon / in development**
+>
+> The registry client still raises `NotImplementedError("Pending Task #11")`.
+> Do not publish or `pip install` this package until that work lands.
+> Prefer the JSON CDN paths or `@open-helplines/mcp` in the meantime.
+
 Python client and data models for the [open-helplines](https://github.com/Kouki-odaka/open-helplines) global mental health hotline registry.
 
-## Installation
+## Installation (not ready yet)
 
 ```bash
-pip install open-helplines
+# After the first PyPI release:
+# pip install open-helplines
 ```
 
-## Usage
+## Planned usage
 
 ```python
-from open_helplines import models
+from open_helplines import HelplineRegistry
 
-# Load and use helpline data
+# Planned API — not implemented yet
+# registry = HelplineRegistry()
+# results = registry.find(country="JP", category="suicide_prevention")
 ```
 
 ## License

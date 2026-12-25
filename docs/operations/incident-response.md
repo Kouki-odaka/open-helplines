@@ -34,15 +34,16 @@ git checkout -b fix/data-<country>-<record-id> origin/main
 
 **Option A — Update the record** (if correct info is known):
 ```sh
-# Edit data/countries/{cc}/{slug}.yaml
+# Edit data/countries/{cc}/helplines.json (update the record in "records")
 # Set verified_at to today
-git add data/countries/{cc}/{slug}.yaml
+git add data/countries/{cc}/helplines.json
 git commit -m "fix(data): update {record-id} — <one-line reason>"
 ```
 
 **Option B — Remove the record** (if the service is closed):
 ```sh
-git rm data/countries/{cc}/{slug}.yaml
+# Remove the record object from data/countries/{cc}/helplines.json
+git add data/countries/{cc}/helplines.json
 git commit -m "fix(data): remove {record-id} — service closed as of {date}"
 ```
 

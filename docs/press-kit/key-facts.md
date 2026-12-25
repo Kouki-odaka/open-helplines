@@ -19,12 +19,12 @@
 | **Primary use case** | AI assistants (Claude, etc.) surfacing crisis lines in real time |
 | **Data license** | CC0 1.0 Universal (public domain) |
 | **Code license** | MIT |
-| **Countries covered** | 24+ (growing via community contributions) |
-| **Verified records** | 5+ (expanding; each manually source-verified) |
+| **Countries covered** | 15 (BD, BR, CA, CN, DE, FR, GB, ID, IN, JP, KR, MX, PH, RU, US — growing) |
+| **Verified records** | 21 (expanding; each manually source-verified) |
 | **Languages supported** | Multilingual (per-record language tags) |
-| **MCP package** | `@open-helplines/mcp` v0.2.0 |
-| **npm package** | `@open-helplines/core` v0.1.0 |
-| **PyPI package** | `open-helplines` (Python) |
+| **MCP package** | `@open-helplines/mcp` (local / pre-publish) |
+| **npm package** | `@open-helplines/core` (local / pre-publish) |
+| **PyPI package** | `open-helplines` — Coming soon / in development |
 | **Repository** | https://github.com/Kouki-odaka/open-helplines |
 | **Listed on** | [Glama MCP Servers](https://glama.ai/mcp/servers/Kouki-odaka/open-helplines) (quality-scored MCP registry) |
 | **Schema** | JSON Schema (draft-07); CycloneDX SBOM on each release |

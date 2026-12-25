@@ -158,10 +158,12 @@ jobs:
 
           | Check | Result |
           |-------|--------|
-          | 🔗 Dead URLs | $url_failures failure(s) |
+          | 🔗 Dead / hijacked URLs | $url_failures failure(s) |
           | 📅 Stale data (>180 days) | $stale_count entry(entries) |
 
-          ### Dead URL Details
+          Failures include HTTP errors **and** off-domain redirects (final URL lands on a different registrable domain — e.g. domain hijacking).
+
+          ### Dead / Off-domain URL Details
 
           \`\`\`json
           $(cat url-liveness-results.json 2>/dev/null | node -e "
@@ -169,7 +171,7 @@ jobs:
             try {
               const r = JSON.parse(d);
               const fails = (r.results||[]).filter(x=>!x.ok);
-              console.log(JSON.stringify({failures: fails}, null, 2));
+              console.log(JSON.stringify({failures: fails, off_domain_redirects: (r.summary&&r.summary.off_domain_redirects)||0}, null, 2));
             } catch { console.log('{}'); }
           " 2>/dev/null || echo '{"failures":[]}')
           \`\`\`

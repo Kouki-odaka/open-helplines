@@ -5,14 +5,13 @@
  *
  * Commands:
  *   validate [--country <cc>] [--schema <path>] [--output json]
- *     Validate country data files against the JSON Schema.
- *     --country  : only validate one country (ISO 3166-1 alpha-2, lowercase)
- *     --schema   : override schema path (default: schemas/helpline.schema.json)
- *     --output   : "json" emits machine-readable JSON; default is human text
+ *   health-check [--all-countries] [--country <cc>] [--timeout <ms>] [--retries <n>] [--output json]
+ *   stale-check [--max-age-days <n>] [--output json]
+ *   build-index [--output <path>]
  *
  * Exit codes:
- *   0   all files pass validation (or were skipped — no data file)
- *   1   one or more validation errors (or unexpected error)
+ *   0   success (or health-check with failures still exits 0 when used informationally)
+ *   1   validation / unexpected errors
  */
 
 import { readdirSync, existsSync, writeFileSync } from "node:fs";
@@ -21,6 +20,9 @@ import { loadHelplineFile } from "./validator/loader.js";
 import { ValidatorChain } from "./validator/validator-chain.js";
 import { SchemaValidator, validateHelplineFileRoot } from "./validator/validators/schema-validator.js";
 import type { ValidationError } from "./validator/types.js";
+import { runUrlHealthCheck } from "./health/url-health.js";
+import { runStaleCheck } from "./health/stale-check.js";
+import { writeGlobalIndex } from "./health/build-index.js";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -28,6 +30,7 @@ import type { ValidationError } from "./validator/types.js";
 
 const DEFAULT_DATA_DIR = "data/countries";
 const DEFAULT_SCHEMA_PATH = "schemas/helpline.schema.json";
+const DEFAULT_INDEX_PATH = "data/index.json";
 const HELPLINES_FILE = "helplines.json";
 
 // ---------------------------------------------------------------------------
@@ -39,6 +42,11 @@ interface CliArgs {
   country: string | null;
   schemaPath: string | null;
   outputJson: boolean;
+  allCountries: boolean;
+  timeoutMs: number;
+  retries: number;
+  maxAgeDays: number;
+  outputPath: string | null;
 }
 
 function parseArgs(): CliArgs {
@@ -47,6 +55,11 @@ function parseArgs(): CliArgs {
   let country: string | null = null;
   let schemaPath: string | null = null;
   let outputJson = false;
+  let allCountries = false;
+  let timeoutMs = 15000;
+  let retries = 2;
+  let maxAgeDays = 180;
+  let outputPath: string | null = null;
 
   for (let i = 1; i < args.length; i++) {
     const arg = args[i];
@@ -54,13 +67,35 @@ function parseArgs(): CliArgs {
       country = args[++i] ?? null;
     } else if (arg === "--schema" && args[i + 1] !== undefined) {
       schemaPath = args[++i] ?? null;
-    } else if (arg === "--output" && args[i + 1] === "json") {
-      outputJson = true;
-      i++;
+    } else if (arg === "--output" && args[i + 1] !== undefined) {
+      const next = args[++i];
+      if (next === "json") {
+        outputJson = true;
+      } else if (next !== undefined) {
+        outputPath = next;
+      }
+    } else if (arg === "--all-countries") {
+      allCountries = true;
+    } else if (arg === "--timeout" && args[i + 1] !== undefined) {
+      timeoutMs = Number(args[++i]);
+    } else if (arg === "--retries" && args[i + 1] !== undefined) {
+      retries = Number(args[++i]);
+    } else if (arg === "--max-age-days" && args[i + 1] !== undefined) {
+      maxAgeDays = Number(args[++i]);
     }
   }
 
-  return { command, country, schemaPath, outputJson };
+  return {
+    command,
+    country,
+    schemaPath,
+    outputJson,
+    allCountries,
+    timeoutMs,
+    retries,
+    maxAgeDays,
+    outputPath,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -71,9 +106,17 @@ const cliArgs = parseArgs();
 
 if (cliArgs.command === "validate") {
   runValidate(cliArgs);
+} else if (cliArgs.command === "health-check") {
+  void runHealthCheck(cliArgs);
+} else if (cliArgs.command === "stale-check") {
+  runStale(cliArgs);
+} else if (cliArgs.command === "build-index") {
+  runBuildIndex(cliArgs);
 } else {
   console.error(`Unknown command: ${cliArgs.command || "(none)"}`);
-  console.error("Usage: node dist/cli.js validate [--country <cc>] [--schema <path>] [--output json]");
+  console.error(
+    "Usage: node dist/cli.js <validate|health-check|stale-check|build-index> [options]",
+  );
   process.exit(1);
 }
 
@@ -103,15 +146,12 @@ function runValidate(args: CliArgs): void {
 
   const chain = new ValidatorChain().add(new SchemaValidator(schemaPath));
 
-  // Determine which countries to validate
   const allCountries = readdirSync(dataDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
 
-  const targetCountries = args.country !== null
-    ? [args.country]
-    : allCountries;
+  const targetCountries = args.country !== null ? [args.country] : allCountries;
 
   const reports: ValidationReport[] = targetCountries.map((cc) =>
     buildReport(cc, dataDir, chain, schemaPath),
@@ -126,6 +166,85 @@ function runValidate(args: CliArgs): void {
   }
 
   process.exit(failCount > 0 ? 1 : 0);
+}
+
+// ---------------------------------------------------------------------------
+// health-check command
+// ---------------------------------------------------------------------------
+
+async function runHealthCheck(args: CliArgs): Promise<void> {
+  const repoRoot = findRepoRoot();
+  const dataDir = join(repoRoot, DEFAULT_DATA_DIR);
+
+  const report = await runUrlHealthCheck({
+    dataDir,
+    timeoutMs: Number.isFinite(args.timeoutMs) ? args.timeoutMs : 15000,
+    retries: Number.isFinite(args.retries) ? args.retries : 2,
+    country: args.allCountries ? null : args.country,
+  });
+
+  if (args.outputJson) {
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  } else {
+    for (const r of report.results) {
+      const flag = r.ok ? "OK" : "FAIL";
+      const detail = r.off_domain_redirect
+        ? `OFF-DOMAIN → ${r.final_url}`
+        : r.error ?? String(r.status ?? "");
+      console.log(`[${flag}] ${r.country}/${r.record_id} ${r.field}: ${r.url} ${detail}`);
+    }
+    console.log(
+      `\nHealth check: ${report.summary.ok}/${report.summary.total} ok, ` +
+        `${report.summary.failed} failed, ` +
+        `${report.summary.off_domain_redirects} off-domain redirect(s)`,
+    );
+  }
+
+  // Informational: exit 0 so weekly/CI bulkhead jobs can parse JSON even with failures
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
+// stale-check command
+// ---------------------------------------------------------------------------
+
+function runStale(args: CliArgs): void {
+  const repoRoot = findRepoRoot();
+  const dataDir = join(repoRoot, DEFAULT_DATA_DIR);
+  const report = runStaleCheck({
+    dataDir,
+    maxAgeDays: Number.isFinite(args.maxAgeDays) ? args.maxAgeDays : 180,
+  });
+
+  if (args.outputJson) {
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  } else {
+    for (const entry of report.stale) {
+      console.log(
+        `[STALE] ${entry.country}/${entry.record_id}: verified_at=${entry.verified_at} (${entry.age_days} days)`,
+      );
+    }
+    console.log(`\nStale check: ${report.stale.length} entry(entries) older than ${report.max_age_days} days`);
+  }
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
+// build-index command
+// ---------------------------------------------------------------------------
+
+function runBuildIndex(args: CliArgs): void {
+  const repoRoot = findRepoRoot();
+  const dataDir = join(repoRoot, DEFAULT_DATA_DIR);
+  const outputPath = args.outputPath
+    ? resolve(args.outputPath)
+    : join(repoRoot, DEFAULT_INDEX_PATH);
+
+  const index = writeGlobalIndex({ dataDir, outputPath });
+  console.log(
+    `Wrote ${outputPath}: ${index.countries.length} countries, ${index.total_records} records`,
+  );
+  process.exit(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -155,7 +274,6 @@ function buildReport(
     };
   }
 
-  // Root-level validation: catches invalid country code format and empty records array
   const rootErrors = validateHelplineFileRoot(schemaPath, loaded.value);
   if (rootErrors.length > 0) {
     return { country, status: "fail", records_checked: 0, errors: rootErrors, warnings: [] };
@@ -215,7 +333,6 @@ function emitText(reports: ValidationReport[]): void {
 
 function emitJson(reports: ValidationReport[], singleCountry: string | null): void {
   if (singleCountry !== null && reports.length === 1) {
-    // Single-country mode: write validation-{cc}.json matching action contract
     const report = reports[0];
     if (report !== undefined) {
       const outPath = `validation-${singleCountry}.json`;
@@ -223,7 +340,6 @@ function emitJson(reports: ValidationReport[], singleCountry: string | null): vo
       console.log(JSON.stringify(report, null, 2));
     }
   } else {
-    // All-countries mode: print array to stdout
     console.log(JSON.stringify(reports, null, 2));
   }
 }
@@ -233,8 +349,6 @@ function emitJson(reports: ValidationReport[], singleCountry: string | null): vo
 // ---------------------------------------------------------------------------
 
 function findRepoRoot(): string {
-  // Walk up from the compiled dist/ directory until we find schemas/helpline.schema.json
-  // __dirname is available in CommonJS output (no "type":"module" in package.json)
   let dir = resolve(__dirname);
   for (let i = 0; i < 10; i++) {
     if (existsSync(join(dir, DEFAULT_SCHEMA_PATH))) return dir;

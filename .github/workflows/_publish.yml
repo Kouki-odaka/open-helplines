@@ -8,7 +8,11 @@
 #   OIDC auth              : npm Provenance + PyPI Trusted Publishing (no long-lived secrets)
 #
 # Called by release.yml via `uses: ./.github/workflows/_publish.yml`
-# with `target: npm | pypi | pages` and the resolved semver `version`.
+# with `target: npm | pypi` and the resolved semver `version`.
+#
+# GitHub Pages is NOT published here — deploy-pages.yml is the single canonical
+# path (examples/web static export). Keeping pages out of release avoids
+# competing deploy-pages jobs fighting over the github-pages environment.
 
 name: Publish (reusable)
 
@@ -16,7 +20,7 @@ on:
   workflow_call:
     inputs:
       target:
-        description: Publish target — npm | pypi | pages
+        description: Publish target — npm | pypi
         type: string
         required: true
       version:
@@ -24,7 +28,7 @@ on:
         type: string
         required: true
       node-version:
-        description: Node.js version for npm/pages targets
+        description: Node.js version for npm target
         type: string
         default: '20'
       python-version:
@@ -36,9 +40,9 @@ permissions:
   contents: read
 
 jobs:
-  # ── npm: publish @open-helplines/core ───────────────────────────────────
+  # ── npm: publish @open-helplines/core + @open-helplines/mcp ──────────────
   publish-npm:
-    name: Publish @open-helplines/core@${{ inputs.version }} → npm
+    name: Publish npm packages @${{ inputs.version }}
     if: inputs.target == 'npm'
     runs-on: ubuntu-latest
     permissions:
@@ -63,8 +67,28 @@ jobs:
       - name: Build @open-helplines/core
         run: npm run build -w packages/core
 
-      - name: Check if version already published (idempotent)
-        id: check-npm
+      - name: Build @open-helplines/mcp
+        run: npm run build -w packages/mcp
+
+      - name: Align package versions to release
+        run: |
+          ver="${{ inputs.version }}"
+          node -e "
+            const fs = require('fs');
+            for (const pkg of ['packages/core/package.json', 'packages/mcp/package.json']) {
+              const p = JSON.parse(fs.readFileSync(pkg, 'utf8'));
+              p.version = process.env.VER;
+              if (p.dependencies && p.dependencies['@open-helplines/core']) {
+                p.dependencies['@open-helplines/core'] = '^' + process.env.VER;
+              }
+              fs.writeFileSync(pkg, JSON.stringify(p, null, 2) + '\n');
+            }
+          "
+        env:
+          VER: ${{ inputs.version }}
+
+      - name: Check if @open-helplines/core already published (idempotent)
+        id: check-core
         run: |
           pkg="@open-helplines/core"
           ver="${{ inputs.version }}"
@@ -75,19 +99,43 @@ jobs:
             echo "already_published=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publish to npm with provenance
-        if: steps.check-npm.outputs.already_published == 'false'
+      - name: Publish @open-helplines/core with provenance
+        if: steps.check-core.outputs.already_published == 'false'
         run: npm publish packages/core --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-      - name: Generate SLSA build provenance attestation
-        if: steps.check-npm.outputs.already_published == 'false'
+      - name: Generate SLSA attestation for @open-helplines/core
+        if: steps.check-core.outputs.already_published == 'false'
         uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
           subject-path: packages/core/dist
 
-  # ── PyPI: publish open-helplines ────────────────────────────────────────
+      - name: Check if @open-helplines/mcp already published (idempotent)
+        id: check-mcp
+        run: |
+          pkg="@open-helplines/mcp"
+          ver="${{ inputs.version }}"
+          if npm view "${pkg}@${ver}" version 2>/dev/null | grep -q "^${ver}$"; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::${pkg}@${ver} is already on npm — skipping publish"
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish @open-helplines/mcp with provenance
+        if: steps.check-mcp.outputs.already_published == 'false'
+        run: npm publish packages/mcp --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Generate SLSA attestation for @open-helplines/mcp
+        if: steps.check-mcp.outputs.already_published == 'false'
+        uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
+        with:
+          subject-path: packages/mcp/dist
+
+  # ── PyPI: publish open-helplines (guarded until SDK is implemented) ──────
   publish-pypi:
     name: Publish open-helplines==${{ inputs.version }} → PyPI
     if: inputs.target == 'pypi'
@@ -102,15 +150,30 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
 
+      - name: Guard — skip until Python SDK is implemented
+        id: guard
+        run: |
+          # packages/python currently raises NotImplementedError("Pending Task #11").
+          # Publishing that stub would put a broken package on PyPI.
+          if grep -q 'NotImplementedError("Pending Task #11' packages/python/open_helplines/registry.py; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Python SDK is a stub (Pending Task #11) — skipping PyPI publish"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Python
+        if: steps.guard.outputs.ready == 'true'
         uses: ./.github/actions/setup-python
         with:
           python-version: ${{ inputs.python-version }}
 
       - name: Install build tools
+        if: steps.guard.outputs.ready == 'true'
         run: pip install --quiet build twine
 
       - name: Check if version already on PyPI (idempotent)
+        if: steps.guard.outputs.ready == 'true'
         id: check-pypi
         run: |
           pkg="open-helplines"
@@ -123,11 +186,11 @@ jobs:
           fi
 
       - name: Build distribution artifacts
-        if: steps.check-pypi.outputs.already_published == 'false'
+        if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
         run: python -m build packages/python --outdir dist/
 
       - name: Upload distribution artifacts
-        if: steps.check-pypi.outputs.already_published == 'false'
+        if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: python-dist-${{ inputs.version }}
@@ -135,7 +198,7 @@ jobs:
           retention-days: 30
 
       - name: Publish to PyPI via Trusted Publishing (OIDC)
-        if: steps.check-pypi.outputs.already_published == 'false'
+        if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b # v1.14.0
         with:
           packages-dir: dist/
@@ -143,48 +206,7 @@ jobs:
           verbose: true
 
       - name: Generate SLSA build provenance attestation
-        if: steps.check-pypi.outputs.already_published == 'false'
+        if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
         uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
           subject-path: dist/
-
-  # ── GitHub Pages: publish data registry site ────────────────────────────
-  publish-pages:
-    name: Publish data registry → GitHub Pages
-    if: inputs.target == 'pages'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
-
-      - name: Setup Node.js
-        uses: ./.github/actions/setup-node
-        with:
-          node-version: ${{ inputs.node-version }}
-
-      - name: Build @open-helplines/core
-        run: npm run build -w packages/core
-
-      - name: Build static registry site
-        run: node packages/core/dist/cli.js build-site --output site/
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site/
-
-      - name: Deploy to GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
