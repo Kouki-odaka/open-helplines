@@ -80,7 +80,7 @@ export const EMERGENCY_HELPLINES_BY_COUNTRY: Readonly<Record<string, EmergencyCo
     phone: '+1988',
     dialable: '988',
     smsNumber: '988',
-    chatUrl: 'https://talksuicide.ca/',
+    chatUrl: 'https://988.ca/',
     hours: '24/7',
     free: true,
   },
@@ -167,7 +167,7 @@ export const EMERGENCY_HELPLINES_BY_COUNTRY: Readonly<Record<string, EmergencyCo
     name: 'SAPTEL — Suicide & Crisis Intervention',
     phone: '+525552598121',
     hours: '24/7',
-    free: false,
+    free: true,
   },
   NG: {
     countryCode: 'NG',
