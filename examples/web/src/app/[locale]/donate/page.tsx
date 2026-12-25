@@ -57,14 +57,8 @@ const DONATABLE_HELPLINES = [
     donateUrl: 'https://cvv.org.br/doacoes-e-parcerias/',
     website: 'https://cvv.org.br/',
   },
-  {
-    id: 'bd-kaan-pete-roi',
-    name: 'Kaan Pete Roi',
-    country: 'BD',
-    flag: '🇧🇩',
-    donateUrl: 'https://kaanpeteroi.org/donate-us/',
-    website: 'https://kaanpeteroi.org/',
-  },
+  // bd-kaan-pete-roi omitted: kaanpeteroi.org was hijacked (re-registered 2026-06-26);
+  // no verified organisation-controlled donate URL is available yet.
 ] as const;
 
 export function generateStaticParams() {

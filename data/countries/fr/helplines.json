@@ -12,7 +12,7 @@
       "contacts": [
         {
           "method": "phone",
-          "number": "+33333114",
+          "number": "+333114",
           "languages": ["fr"],
           "hours": "24/7",
           "free": true,
@@ -21,7 +21,7 @@
       ],
       "description": "France's national suicide prevention line, managed by the Ministry of Health. Staffed by specially trained healthcare professionals (nurses and psychologists) 24/7. Also supports professionals and bereaved.",
       "website": "https://3114.fr/",
-      "verified_at": "2026-06-02",
+      "verified_at": "2026-12-25",
       "source": "https://3114.fr/",
       "government_backed": true,
       "tags": ["government", "nationwide", "professional-staffed"]

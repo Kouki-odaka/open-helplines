@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-05T20:27:02.960Z",
+  "generatedAt": "2026-12-25T04:02:13.320Z",
   "totalRecords": 21,
   "countries": [
     {
@@ -43,10 +43,8 @@
             }
           ],
           "description": "Bangladesh's first and only emotional support and suicide prevention helpline, staffed by trained volunteers. Available daily 15:00–03:00 BST. Standard call rates apply.",
-          "website": "https://kaanpeteroi.org/",
-          "donate_url": "https://kaanpeteroi.org/donate-us/",
-          "verified_at": "2026-06-02",
-          "source": "https://kaanpeteroi.org/",
+          "verified_at": "2026-12-25",
+          "source": "https://lifeline-international.com/member/bangladesh/",
           "government_backed": false,
           "tags": [
             "volunteer-staffed",
@@ -100,7 +98,7 @@
               "languages": [
                 "pt"
               ],
-              "hours": "24/7",
+              "hours": "Mon–Fri 08:00–24:00, Sat 13:00–24:00, Sun 15:00–24:00 (BRT)",
               "free": true,
               "anonymous": true
             }
@@ -108,7 +106,7 @@
           "description": "Brazil's national free emotional support and suicide prevention service. Dial 188 from any phone, free of charge. Operated by CVV (Centre for Life Valuing) in partnership with the Ministry of Health since 2015.",
           "website": "https://cvv.org.br/",
           "donate_url": "https://cvv.org.br/doacoes-e-parcerias/",
-          "verified_at": "2026-06-02",
+          "verified_at": "2026-12-25",
           "source": "https://cvv.org.br/ligue-188/",
           "government_backed": true,
           "tags": [
@@ -161,8 +159,8 @@
             }
           ],
           "description": "Canada's national three-digit suicide crisis helpline. Call or text 9-8-8 for 24/7 bilingual (English/French) trauma-informed support. Coordinated by CAMH, launched November 2023. Federal investment of $120M confirmed for 2026.",
-          "website": "https://talksuicide.ca/",
-          "verified_at": "2026-06-02",
+          "website": "https://988.ca/",
+          "verified_at": "2026-12-25",
           "source": "https://www.canada.ca/en/public-health/news/2026/01/government-of-canada-announces-renewed-support-for-the-9-8-8-suicide-crisis-helpline.html",
           "government_backed": true,
           "tags": [
@@ -321,7 +319,7 @@
           "contacts": [
             {
               "method": "phone",
-              "number": "+33333114",
+              "number": "+333114",
               "languages": [
                 "fr"
               ],
@@ -332,7 +330,7 @@
           ],
           "description": "France's national suicide prevention line, managed by the Ministry of Health. Staffed by specially trained healthcare professionals (nurses and psychologists) 24/7. Also supports professionals and bereaved.",
           "website": "https://3114.fr/",
-          "verified_at": "2026-06-02",
+          "verified_at": "2026-12-25",
           "source": "https://3114.fr/",
           "government_backed": true,
           "tags": [
@@ -471,8 +469,8 @@
             }
           ],
           "description": "Indonesia's government mental health counselling service operated by the Ministry of Health (Kemenkes). Dial 119 extension 8 for the SEJIWA psychological counselling line. General emergency line connects to SEJIWA on ext. 8.",
-          "website": "https://kemenkes.go.id/",
-          "verified_at": "2026-06-02",
+          "website": "https://www.healing119.id/",
+          "verified_at": "2026-12-25",
           "source": "https://www.intothelightid.org/tentang-bunuh-diri/hotline-bunuh-diri-di-indonesia/",
           "government_backed": true,
           "tags": [
@@ -723,7 +721,7 @@
               "languages": [
                 "en"
               ],
-              "hours": "24/7",
+              "hours": "Sat 09:00–Mon 23:00 continuous, Tue–Thu 09:00–23:00, Fri 09:00–02:00 JST",
               "free": true,
               "anonymous": true
             }
@@ -731,8 +729,8 @@
           "description": "Toll-free English-language crisis and emotional support line in Japan. Operated since 1973 by TELL (Tokyo English Life Line), Japan's longest-running English-language support service.",
           "website": "https://www.telljp.com/",
           "donate_url": "https://www.telljp.com/donate/",
-          "verified_at": "2026-06-02",
-          "source": "https://www.telljp.com/",
+          "verified_at": "2026-12-25",
+          "source": "https://telljp.com/lifeline/",
           "government_backed": false,
           "tags": [
             "english-language",
@@ -832,19 +830,19 @@
                 "es"
               ],
               "hours": "24/7",
-              "free": false,
+              "free": true,
               "anonymous": true
             }
           ],
-          "description": "Mexico's primary 24/7 crisis and suicide prevention telephone service, operated by the Mexican Psychiatric Association for over 30 years. Standard call rates apply. Staffed by psychologists.",
+          "description": "Mexico's primary 24/7 crisis and suicide prevention telephone service, operated by the Mexican Psychiatric Association for over 30 years. Free of charge. Staffed by psychologists.",
           "website": "https://www.saptel.org.mx/",
-          "verified_at": "2026-06-02",
+          "verified_at": "2026-12-25",
           "source": "https://www.saptel.org.mx/contacto.html",
           "government_backed": false,
           "tags": [
-            "local-rate",
             "psychiatry-association",
-            "nationwide"
+            "nationwide",
+            "freephone"
           ]
         }
       ]
@@ -1037,6 +1035,17 @@
           "contacts": [
             {
               "method": "phone",
+              "number": "+1988",
+              "languages": [
+                "en",
+                "es"
+              ],
+              "hours": "24/7",
+              "free": true,
+              "anonymous": true
+            },
+            {
+              "method": "phone",
               "number": "+18002738255",
               "languages": [
                 "en",
@@ -1050,7 +1059,7 @@
           "description": "US national crisis network providing 24/7 free and confidential support for people in suicidal crisis or mental health distress. Dial or text 988. Funded by SAMHSA and administered by Vibrant Emotional Health.",
           "website": "https://988lifeline.org/",
           "donate_url": "https://988lifeline.org/donate/",
-          "verified_at": "2026-06-02",
+          "verified_at": "2026-12-25",
           "source": "https://www.samhsa.gov/mental-health/988",
           "government_backed": true,
           "tags": [
@@ -1058,7 +1067,8 @@
             "samhsa",
             "national",
             "bilingual",
-            "text-available"
+            "text-available",
+            "short-code"
           ]
         },
         {

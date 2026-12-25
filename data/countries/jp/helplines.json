@@ -60,7 +60,7 @@
           "method": "phone",
           "number": "+818003008355",
           "languages": ["en"],
-          "hours": "24/7",
+          "hours": "Sat 09:00–Mon 23:00 continuous, Tue–Thu 09:00–23:00, Fri 09:00–02:00 JST",
           "free": true,
           "anonymous": true
         }
@@ -68,8 +68,8 @@
       "description": "Toll-free English-language crisis and emotional support line in Japan. Operated since 1973 by TELL (Tokyo English Life Line), Japan's longest-running English-language support service.",
       "website": "https://www.telljp.com/",
       "donate_url": "https://www.telljp.com/donate/",
-      "verified_at": "2026-06-02",
-      "source": "https://www.telljp.com/",
+      "verified_at": "2026-12-25",
+      "source": "https://telljp.com/lifeline/",
       "government_backed": false,
       "tags": ["english-language", "expat-support", "freephone"]
     }
