@@ -19,8 +19,8 @@
         }
       ],
       "description": "Canada's national three-digit suicide crisis helpline. Call or text 9-8-8 for 24/7 bilingual (English/French) trauma-informed support. Coordinated by CAMH, launched November 2023. Federal investment of $120M confirmed for 2026.",
-      "website": "https://talksuicide.ca/",
-      "verified_at": "2026-06-02",
+      "website": "https://988.ca/",
+      "verified_at": "2026-12-25",
       "source": "https://www.canada.ca/en/public-health/news/2026/01/government-of-canada-announces-renewed-support-for-the-9-8-8-suicide-crisis-helpline.html",
       "government_backed": true,
       "tags": ["hotline-988", "bilingual", "camh", "government-funded", "text-available", "short-code"]

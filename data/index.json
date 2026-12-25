@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/helpline.schema.json#/$defs/GlobalIndex",
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-25T04:03:57.508Z",
+  "generated_at": "2026-12-25T04:07:50.540Z",
   "countries": [
     {
       "country": "BD",
@@ -10,7 +10,7 @@
         "data/countries/bd/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "BR",
@@ -19,7 +19,7 @@
         "data/countries/br/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "CA",
@@ -28,7 +28,7 @@
         "data/countries/ca/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "CN",
@@ -55,7 +55,7 @@
         "data/countries/fr/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "GB",
@@ -73,7 +73,7 @@
         "data/countries/id/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "IN",
@@ -91,7 +91,7 @@
         "data/countries/jp/helplines.json"
       ],
       "record_count": 3,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "KR",
@@ -109,7 +109,7 @@
         "data/countries/mx/helplines.json"
       ],
       "record_count": 1,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     },
     {
       "country": "PH",
@@ -136,7 +136,7 @@
         "data/countries/us/helplines.json"
       ],
       "record_count": 2,
-      "updated_at": "2026-06-02T00:00:00Z"
+      "updated_at": "2026-12-25T00:00:00Z"
     }
   ],
   "total_records": 21
