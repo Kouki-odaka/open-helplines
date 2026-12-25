@@ -61,9 +61,37 @@ jobs:
         with:
           node-version: '20'
 
+      # semantic-release CLI does not write GitHub Actions step outputs.
+      # Use the Node API so downstream jobs can gate on new_release_published.
       - name: Run semantic-release
         id: semantic
-        run: npx semantic-release
+        run: |
+          node --input-type=module <<'EOF'
+          import semanticRelease from 'semantic-release';
+          import { appendFileSync } from 'node:fs';
+
+          const githubOutput = process.env.GITHUB_OUTPUT;
+          if (!githubOutput) {
+            throw new Error('GITHUB_OUTPUT is not set');
+          }
+
+          const result = await semanticRelease();
+
+          if (result) {
+            const version = result.nextRelease.version;
+            const channel = result.nextRelease.channel ?? '';
+            appendFileSync(githubOutput, `new_release_published=true\n`);
+            appendFileSync(githubOutput, `new_release_version=${version}\n`);
+            appendFileSync(githubOutput, `new_release_channel=${channel}\n`);
+            console.log(
+              `Published release ${version}` +
+                (channel ? ` on channel ${channel}` : ''),
+            );
+          } else {
+            appendFileSync(githubOutput, `new_release_published=false\n`);
+            console.log('No new release published');
+          }
+          EOF
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Prevent `npm version` (via @semantic-release/npm) from updating
