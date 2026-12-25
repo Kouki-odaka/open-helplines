@@ -34,7 +34,7 @@
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "@open-helplines/core": "^0.1.0",
+    "@open-helplines/core": "*",
     "zod": "^4.0.0"
   },
   "devDependencies": {
