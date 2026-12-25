@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-# deploy-pages.yml — Build and deploy examples/web to GitHub Pages
+# deploy-pages.yml — Canonical GitHub Pages deployer for examples/web
 #
-# Trigger: push to main that touches examples/web/**
+# This is the ONLY workflow that deploys to the github-pages environment.
+# Release/_publish.yml intentionally does not publish Pages (avoids conflicts).
+#
+# Trigger: push to main that touches examples/web/** (or llms.txt / data used by prebuild)
 # Output:  Static files in examples/web/out/ deployed to GitHub Pages
+#          Includes public/llms.txt (copied from repo-root llms.txt during prebuild)
 #
 # GitHub Pages settings required (one-time, manual):
 #   Repository → Settings → Pages → Source: GitHub Actions
@@ -15,6 +19,8 @@ on:
       - main
     paths:
       - 'examples/web/**'
+      - 'data/**'
+      - 'llms.txt'
       - '.github/workflows/deploy-pages.yml'
   # Allow manual trigger
   workflow_dispatch:

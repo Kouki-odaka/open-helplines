@@ -6,10 +6,10 @@ Thank you for helping make mental health resources more accessible worldwide.
 
 | Type | Path | Process |
 |------|------|---------|
-| Add data for a new service | `data/countries/{cc}/{slug}.yaml` | PR directly |
-| Fix outdated number or URL | `data/countries/{cc}/{slug}.yaml` | PR directly |
-| Request a new country | _(no existing directory)_ | Open Issue first |
-| Schema change | `schemas/helpline.schema.json` | GitHub Discussion first |
+| Add data for a new service | `data/countries/{cc}/helplines.json` | PR directly |
+| Fix outdated number or URL | `data/countries/{cc}/helplines.json` | PR directly |
+| Request a new country | _(no existing data file)_ | Open Issue first |
+| Schema change | `schemas/helpline.schema.json` | Issue first (Discussions not enabled yet) |
 | Code change | `packages/` | PR directly |
 
 ## Adding or updating data
@@ -27,7 +27,13 @@ data/
       helplines.json    ← all US records
 ```
 
-The top-level `data/index.json` is generated automatically by `npm run build` — do not edit it manually.
+The top-level `data/index.json` is regenerated with:
+
+```sh
+npm run build -w packages/core && npm run build-index
+```
+
+Do not hand-edit `data/index.json` — commit the regenerated file with your data PR.
 
 ### Minimum viable record
 
@@ -42,7 +48,7 @@ Add your record to the `"records"` array in the appropriate country file:
   "contacts": [
     {
       "method": "phone",
-      "number": "+810120783556",
+      "number": "+81120783556",
       "languages": ["ja"],
       "hours": "24/7",
       "free": true
@@ -97,11 +103,11 @@ Commit author must be the human responsible for verifying the data. Do **not** i
 
 Schema changes affect all consumers (npm, PyPI, MCP server). They require broader review before implementation:
 
-1. Open a [GitHub Discussion](https://github.com/Kouki-odaka/open-helplines/discussions) in the **Schema** category.
+1. Open a [GitHub Issue](https://github.com/Kouki-odaka/open-helplines/issues) describing the proposal (Discussions is not enabled on this repository yet).
 2. Describe: the new field, its type, whether required, default value, and migration impact on existing records.
 3. Wait for maintainer approval before opening a PR against `schemas/`.
 
-Data additions and corrections do not require a Discussion — open a PR directly.
+Data additions and corrections do not require a prior Issue — open a PR directly.
 
 ## Code changes
 
@@ -111,7 +117,7 @@ Source lives in `packages/`. Each sub-package has its own test suite.
 |---------|---------|
 | `packages/core` | Validator, builder, TypeScript types (`@open-helplines/core`) |
 | `packages/mcp` | MCP server — `find_helplines`, `list_countries`, `get_helpline_by_id` |
-| `packages/python` | PyPI package (`open-helplines`) |
+| `packages/python` | PyPI package (`open-helplines`) — **Coming soon / in development** |
 
 Run the full test suite before pushing:
 

@@ -7,23 +7,29 @@
 *世界のメンタルヘルス相談窓口をオープンデータで。CC0。APIキー不要。ベンダーロックインなし。*
 
 [![CI](https://github.com/Kouki-odaka/open-helplines/actions/workflows/pr.yml/badge.svg)](https://github.com/Kouki-odaka/open-helplines/actions/workflows/pr.yml)
-[![npm](https://img.shields.io/npm/v/@open-helplines/mcp?label=MCPサーバー&color=6941C6)](https://www.npmjs.com/package/@open-helplines/mcp)
-[![Glama MCP サーバー](https://glama.ai/mcp/servers/Kouki-odaka/open-helplines/badge)](https://glama.ai/mcp/servers/Kouki-odaka/open-helplines)
-[![npm](https://img.shields.io/npm/v/@open-helplines/core?label=%40open-helplines%2Fcore)](https://www.npmjs.com/package/@open-helplines/core)
-[![PyPI](https://img.shields.io/pypi/v/open-helplines)](https://pypi.org/project/open-helplines/)
-[![対応国数](https://img.shields.io/badge/対応国数-24-brightgreen)](data/countries/)
+[![Weekly Health](https://github.com/Kouki-odaka/open-helplines/actions/workflows/weekly-health.yml/badge.svg)](https://github.com/Kouki-odaka/open-helplines/actions/workflows/weekly-health.yml)
+[![npm @open-helplines/mcp](https://img.shields.io/badge/npm-%40open--helplines%2Fmcp-6941C6?label=MCPサーバー)](packages/mcp/)
+[![npm @open-helplines/core](https://img.shields.io/badge/npm-%40open--helplines%2Fcore-cb3837)](packages/core/)
+[![PyPI](https://img.shields.io/badge/PyPI-coming%20soon-lightgrey)](packages/python/)
+[![対応国数](https://img.shields.io/badge/対応国数-15-brightgreen)](data/countries/)
 [![License: CC0-1.0 (データ)](https://img.shields.io/badge/データ-CC0--1.0-blue.svg)](LICENSE-DATA)
 [![License: Apache-2.0 (コード)](https://img.shields.io/badge/コード-Apache--2.0-green.svg)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Kouki-odaka/open-helplines/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Kouki-odaka/open-helplines)
 [![Contributors](https://img.shields.io/github/contributors/Kouki-odaka/open-helplines)](https://github.com/Kouki-odaka/open-helplines/graphs/contributors)
-[![スター数](https://img.shields.io/github/stars/Kouki-odaka/open-helplines?style=social)](https://star-history.com/#Kouki-odaka/open-helplines&Date)
 
-<!-- DEMO: Task #16 の GIF 完成後にここへ埋め込む -->
-![デモ: Claude Desktop + open-helplines MCP](examples/web/public/assets/demo.gif)
+> **パッケージ状況:** npm（`@open-helplines/core` / `@open-helplines/mcp`）と PyPI（`open-helplines`）はまだ公開レジストリに未公開です。初回リリースまでは本リポジトリから利用してください。上記は 404 を避ける静的バッジです。
+
+```text
+# Claude Desktop → claude_desktop_config.json
+npx @open-helplines/mcp   # 公開後。それまでは: node packages/mcp/dist/src/cli.js
+
+> 「日本で24時間対応している自殺防止の相談窓口を教えて」
+→ jp-inochi-no-denwa, jp-yorisoi-hotline, jp-tell-lifeline  （data/ からそのまま）
+```
 
 [🌐 可視化サイト](https://kouki-odaka.github.io/open-helplines/ja/) ·
 [📖 ドキュメント](docs/) ·
-[💬 ディスカッション](https://github.com/Kouki-odaka/open-helplines/discussions) ·
+[💬 Issues](https://github.com/Kouki-odaka/open-helplines/issues) ·
 [❤️ サポート](https://kouki-odaka.github.io/open-helplines/ja/donate/)
 
 </div>
@@ -45,11 +51,24 @@
 }
 ```
 
+`@open-helplines/mcp` が npm 公開されるまでは、ローカルクローンから実行できます：
+
+```json
+{
+  "mcpServers": {
+    "open-helplines": {
+      "command": "node",
+      "args": ["/absolute/path/to/open-helplines/packages/mcp/dist/src/cli.js"]
+    }
+  }
+}
+```
+
 あとは Claude に話しかけるだけです：
 
 > *「日本で24時間対応している自殺防止の相談窓口を教えて」*  
 > *「ブラジルで英語対応しているメンタルヘルス窓口はある？」*  
-> *「ユーザーが危機的な状態に見える。オーストラリアで一番近い相談窓口は？」*
+> *「ユーザーが危機的な状態に見える。米国で一番近い相談窓口は？」*
 
 Claude はレジストリ内のデータから電話番号と URL を**そのまま**返します。架空の情報は生成しません。
 
@@ -75,16 +94,16 @@ open-helplines は、**検証済み・構造化された CC0 データ**と本�
 |:---|:---|
 | **CC0 データ** | パブリックドメイン。AI 学習・商用利用を含むあらゆる用途で帰属表示不要。 |
 | **JSON Schema** | Draft 2020-12。TypeScript 型と Python Pydantic モデルをスキーマから自動生成。 |
-| **MCP サーバー** | `npx @open-helplines/mcp` — Safe Answer ガードレール内蔵。 |
+| **MCP サーバー** | `@open-helplines/mcp` — Safe Answer ガードレール内蔵。 |
 | **Emergency First Resolver** | 危機関連キーワードで即座に CVD 対応バナーを表示。ワンタップで電話・テキスト・チャット。 |
 | **No-Log Crisis Finder** | プライバシー保護検索 — クエリログなし、ユーザー追跡なし。 |
-| **24 か国対応・拡大中** | AU, BD, BR, CA, CN, DE, EG, FR, GB, ID, IN, JP, KR, MX, NG, NZ, PH, PK, RU, TR, UA, US, VN, ZA |
+| **15 か国対応・拡大中** | BD, BR, CA, CN, DE, FR, GB, ID, IN, JP, KR, MX, PH, RU, US |
 
 ---
 
 ## 日本のメンタルヘルス相談窓口について
 
-日本では、誰もが一度は心の危機を経験しうる社会環境の中で、「いのちの電話」「よりそいホットライン」「よりそいホットライン（DV・性暴力・ハラスメント）」「こころの健康相談統一ダイヤル」「子どもの人権110番」など、複数の相談窓口が設置されています。深夜・休日に対応できる窓口は限られており、AI アシスタントが正確な連絡先を即座に提示できることは、危機的状況にある人への支援において重要な意味を持ちます。
+日本では、誰もが一度は心の危機を経験しうる社会環境の中で、「いのちの電話」「よりそいホットライン」「TELL Lifeline」など、複数の相談窓口が設置されています。深夜・休日に対応できる窓口は限られており、AI アシスタントが正確な連絡先を即座に提示できることは、危機的状況にある人への支援において重要な意味を持ちます。
 
 open-helplines に収録されている日本のデータは定期的に検証されており、電話番号・URL はすべて `verified_at` フィールドで管理されています。窓口情報の追加や番号の修正は [プルリクエスト](https://github.com/Kouki-odaka/open-helplines/blob/main/CONTRIBUTING.md) でご参加いただけます。
 
@@ -145,39 +164,44 @@ Claude Desktop に open-helplines MCP を設定すると、Claude.ai の日本�
 
 ### TypeScript / Node.js
 
+`@open-helplines/core` はバリデータとローダを公開しています（`loadCountry` ヘルパーはありません）。実在する国ファイルを読み込みます：
+
 ```ts
-import { loadCountry } from "@open-helplines/core";
+import { loadRecords } from "@open-helplines/core";
 
-const records = await loadCountry("JP");
-const crisis = records.filter(r => r.category === "suicide_prevention");
+const result = loadRecords("data/countries/jp/helplines.json");
+if (!result.ok) {
+  throw new Error(result.errors.map((e) => e.message).join("; "));
+}
 
+const crisis = result.value.filter((r) => r.category === "suicide_prevention");
 for (const r of crisis) {
-  console.log(r.name, r.contacts[0].number);
+  // 例: jp-inochi-no-denwa, jp-yorisoi-hotline, jp-tell-lifeline
+  console.log(r.id, r.name, r.contacts[0]?.number);
 }
 ```
 
-### Python
+### Python — Coming soon / 開発中
+
+PyPI パッケージ（`open-helplines`）は**まだ利用できません**。`packages/python` は現状 `NotImplementedError("Pending Task #11")` を送出します。初回 PyPI リリースまでは JSON / MCP 経路を使ってください。
 
 ```python
-from open_helplines import Registry
-
-registry = Registry.from_github()
-records = registry.find(country="JP", category="suicide_prevention")
-
-for r in records:
-    print(r.name, r.contacts[0].number)
+# 予定 API（未実装 — 依存しないでください）:
+# from open_helplines import HelplineRegistry
+# registry = HelplineRegistry()
+# records = registry.find(country="JP", category="suicide_prevention")
 ```
 
 ### JSON（依存ライブラリ不要）
 
 ```sh
-# 全対応国一覧
+# 全対応国一覧（現在データがあるのは 15 か国）
 curl -s https://raw.githubusercontent.com/Kouki-odaka/open-helplines/main/data/index.json | \
   jq '.countries[] | {country, record_count}'
 
 # 日本の全データ（自殺防止カテゴリ絞り込み）
 curl -s https://raw.githubusercontent.com/Kouki-odaka/open-helplines/main/data/countries/jp/helplines.json | \
-  jq '.records[] | select(.category == "suicide_prevention") | {name, contacts: [.contacts[].number]}'
+  jq '.records[] | select(.category == "suicide_prevention") | {id, name, contacts: [.contacts[].number]}'
 ```
 
 ---
@@ -194,11 +218,11 @@ JSON Schema Draft 2020-12 — 型定義・バリデーションの唯一の情�
 
 ## コントリビュート
 
-**データの修正・追加は常に歓迎です。ディスカッションは不要で、直接 PR を開いてください。**
+**データの修正・追加は常に歓迎です。直接 PR を開いてください。**
 
 あなたが知っている国の正確な電話番号を追加・修正するだけでも、大きな貢献になります。
 
-スキーマの変更には [GitHub ディスカッション](https://github.com/Kouki-odaka/open-helplines/discussions)での事前合意が必要です。
+スキーマの変更には [GitHub Issues](https://github.com/Kouki-odaka/open-helplines/issues)での事前合意が必要です（Discussions は未有効）。
 
 詳細: [CONTRIBUTING.md](CONTRIBUTING.md)（データフォーマット・品質要件・コミット規約）
 
@@ -206,7 +230,7 @@ JSON Schema Draft 2020-12 — 型定義・バリデーションの唯一の情�
 
 ## コミュニティ
 
-💬 **[GitHub ディスカッション](https://github.com/Kouki-odaka/open-helplines/discussions)** — 機能リクエスト、カバレッジに関する質問、スキーマ提案、一般的な議論の場です。
+💬 **[GitHub Issues](https://github.com/Kouki-odaka/open-helplines/issues)** — バグ報告、機能リクエスト、カバレッジに関する質問、スキーマ提案の場です。（このリポジトリでは GitHub Discussions はまだ有効化されていません。）
 
 特に、各国のデータ精度を検証できる専門家・NPO スタッフの参加を歓迎しています。
 
@@ -271,8 +295,6 @@ open-helplines は**開発者向けツール**です。連絡先情報のディ�
 ---
 
 <div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=Kouki-odaka/open-helplines&type=Date)](https://star-history.com/#Kouki-odaka/open-helplines&Date)
 
 *open-helplines が誤った相談番号の提供を防ぎ、一人でも多くの人に正確な情報が届くなら、⭐ をつける価値があります。*
 

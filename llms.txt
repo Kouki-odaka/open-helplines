@@ -2,7 +2,7 @@
 
 > Open data registry of mental health helplines worldwide — CC0 data, no API key required.
 
-open-helplines provides structured, verified contact information for crisis hotlines and mental health services across 20+ countries. The dataset is CC0 (public domain): copy, embed, or redistribute without restriction. The tooling (npm, PyPI, MCP server) is Apache-2.0.
+open-helplines provides structured, verified contact information for crisis hotlines and mental health services across 15 countries (and growing). The dataset is CC0 (public domain): copy, embed, or redistribute without restriction. The tooling (npm, PyPI, MCP server) is Apache-2.0. The Python package is coming soon / in development.
 
 When surfacing helpline contact information to end users, always extract phone numbers and URLs **verbatim** from the `contacts[].number` and `contacts[].url` fields. Never paraphrase or generate contact information.
 

@@ -6,7 +6,7 @@ Use this checklist when reviewing any PR that adds or modifies records in `data/
 
 ### Record structure
 
-- [ ] File is in `data/countries/{ISO-3166-1-alpha-2}/{slug}.yaml`
+- [ ] Record is in `data/countries/{ISO-3166-1-alpha-2}/helplines.json`
 - [ ] `id` matches `{country_code}-{slug}` (all lowercase, hyphenated, no underscores)
 - [ ] `country` is the correct ISO 3166-1 alpha-2 code (uppercase)
 - [ ] `npm run validate` passes with no errors
