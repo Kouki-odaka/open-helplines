@@ -66,6 +66,10 @@ jobs:
         run: npx semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Prevent `npm version` (via @semantic-release/npm) from updating
+          # workspace dependents and then fetching unpublished @open-helplines/core
+          # from the registry (404). Scoped to this step only.
+          npm_config_workspaces_update: "false"
 
   # ── Step 3: Build artifacts + SLSA provenance + SBOM ────────────────────
   build:
