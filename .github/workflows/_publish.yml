@@ -189,13 +189,9 @@ jobs:
         if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
         run: python -m build packages/python --outdir dist/
 
-      - name: Upload distribution artifacts
-        if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: python-dist-${{ inputs.version }}
-          path: dist/
-          retention-days: 30
+      # Do not re-upload as python-dist-${{ inputs.version }} — release.yml's
+      # build job already uploads that artifact name; a second upload fails on
+      # actions/upload-artifact v4+ within the same workflow run.
 
       - name: Publish to PyPI via Trusted Publishing (OIDC)
         if: steps.guard.outputs.ready == 'true' && steps.check-pypi.outputs.already_published == 'false'

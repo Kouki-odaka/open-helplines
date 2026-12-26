@@ -171,14 +171,17 @@ jobs:
             --output-file sbom-python.json
           echo "SBOM (Python): $(wc -c < sbom-python.json) bytes"
 
+      # cosign v3 requires --bundle (writes a Sigstore bundle). --output-signature
+      # is deprecated, ignored under --new-bundle-format, and fails with
+      # "create bundle file: open : no such file or directory".
       - name: Sign SBOMs with cosign (keyless)
         run: |
           cosign sign-blob --yes \
-            --output-signature sbom-npm.json.sig \
+            --bundle sbom-npm.json.sigstore.json \
             sbom-npm.json
           if [ -f sbom-python.json ]; then
             cosign sign-blob --yes \
-              --output-signature sbom-python.json.sig \
+              --bundle sbom-python.json.sigstore.json \
               sbom-python.json
           fi
 
@@ -218,9 +221,9 @@ jobs:
           name: sbom-${{ needs.semantic-release.outputs.new-release-version }}
           path: |
             sbom-npm.json
-            sbom-npm.json.sig
+            sbom-npm.json.sigstore.json
             sbom-python.json
-            sbom-python.json.sig
+            sbom-python.json.sigstore.json
           if-no-files-found: ignore
           retention-days: 365
 
@@ -258,13 +261,19 @@ jobs:
       attestations: write
 
   # ── Step 5: Smoke test (fan-in) ──────────────────────────────────────────
+  # Gate on npm success only: PyPI may be stub-skipped or fail independently
+  # without blocking confirmation that @open-helplines/* landed on npm.
   smoke-test:
     name: Post-publish smoke test
     needs:
       - semantic-release
       - publish-npm
       - publish-pypi
-    if: needs.semantic-release.outputs.new-release-published == 'true'
+    if: |
+      always() &&
+      !cancelled() &&
+      needs.semantic-release.outputs.new-release-published == 'true' &&
+      needs.publish-npm.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -306,7 +315,7 @@ jobs:
           fi
 
       - name: Smoke test — PyPI package resolves
-        if: steps.python-ready.outputs.ready == 'true'
+        if: steps.python-ready.outputs.ready == 'true' && needs.publish-pypi.result == 'success'
         run: |
           version="${{ needs.semantic-release.outputs.new-release-version }}"
           for i in $(seq 1 6); do
