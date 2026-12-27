@@ -101,7 +101,7 @@ jobs:
 
       - name: Publish @open-helplines/core with provenance
         if: steps.check-core.outputs.already_published == 'false'
-        run: npm publish packages/core --provenance --access public
+        run: npm publish ./packages/core --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -125,7 +125,7 @@ jobs:
 
       - name: Publish @open-helplines/mcp with provenance
         if: steps.check-mcp.outputs.already_published == 'false'
-        run: npm publish packages/mcp --provenance --access public
+        run: npm publish ./packages/mcp --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
