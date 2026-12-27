@@ -199,7 +199,7 @@ jobs:
           subject-path: dist/python/
 
       - name: Upload npm dist artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-dist-${{ needs.semantic-release.outputs.new-release-version }}
           path: |
@@ -209,14 +209,14 @@ jobs:
 
       - name: Upload Python dist artifact
         if: steps.python-ready.outputs.ready == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-dist-${{ needs.semantic-release.outputs.new-release-version }}
           path: dist/python/
           retention-days: 30
 
       - name: Upload SBOMs + signatures
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-${{ needs.semantic-release.outputs.new-release-version }}
           path: |
